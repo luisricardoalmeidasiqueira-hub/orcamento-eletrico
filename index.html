@@ -577,8 +577,8 @@ header h1 .mini{height:24px;width:auto;border-radius:4px;flex:none}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
-/* Orçamento Elétrico v4.4 — Desenvolvido por Luís Ricardo de Almeida Siqueira. © 2026 Todos os direitos reservados. */
-const VERSAO='4.4';
+/* Orçamento Elétrico v4.5 — Desenvolvido por Luís Ricardo de Almeida Siqueira. © 2026 Todos os direitos reservados. */
+const VERSAO='4.5';
 const $=s=>document.querySelector(s);
 const brl=n=>(+n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const num=v=>parseFloat(String(v).replace(',','.'))||0;
@@ -854,15 +854,14 @@ function gerarPDF(o){
   const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});const c=calc(o);
   const W=210,M=15;let y=0;
   const T=(t,x,yy,op)=>doc.text(pdfTxt(t),x,yy,op);
-  const quebra=h=>{if(y+h>280){doc.addPage();y=18}};
-  /* topo com a logo ON OFF */
-  const logo=document.querySelector('.marca img'),lh=40;
-  doc.setFillColor(0,0,0);doc.rect(0,0,W,50,'F');doc.setFillColor(242,165,22);doc.rect(0,50,W,1.5,'F');
-  if(logo){const w=lh*900/+logo.getAttribute('height');doc.addImage(logo.src,'JPEG',(W-w)/2,2,w,lh)}
-  doc.setTextColor(255);doc.setFont('helvetica','bolditalic');doc.setFontSize(14);T('Rodrigo',W/2,47,{align:'center'});
-  doc.setTextColor(20,32,43);doc.setFont('helvetica','bold');doc.setFontSize(15);T('ORÇAMENTO'+(o.num?' Nº '+o.num:'')+' - SERVIÇOS ELÉTRICOS',M,61);
-  doc.setFont('helvetica','normal');doc.setFontSize(9.5);T([eu.nome,eu.tit,eu.crea,eu.doc,eu.tel,eu.cid].filter(Boolean).join('  ·  ')||' ',M,67);
-  y=78;doc.setFontSize(10.5);
+  const quebra=h=>{if(y+h>277){doc.addPage();y=18}};
+  /* topo: título à esquerda, logo ON OFF à direita */
+  const logo=document.querySelector('.marca img'),prop=logo?900/+logo.getAttribute('height'):0;
+  doc.setFillColor(0,0,0);doc.rect(0,0,W,40,'F');doc.setFillColor(242,165,22);doc.rect(0,40,W,1.5,'F');
+  if(logo){doc.addImage(logo.src,'JPEG',W-5-31*prop,2,31*prop,31);doc.setTextColor(255);doc.setFont('helvetica','bolditalic');doc.setFontSize(12);T('Rodrigo',W-5-31*prop/2,37.5,{align:'center'})}
+  doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(16);T('ORÇAMENTO'+(o.num?' Nº '+o.num:''),M,16);T('SERVIÇOS ELÉTRICOS',M,23);
+  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(doc.splitTextToSize(pdfTxt([eu.nome,eu.tit,eu.crea,eu.doc,eu.tel,eu.cid].filter(Boolean).join('  ·  ')||' '),125),M,30);
+  doc.setTextColor(20,32,43);y=52;doc.setFontSize(10.5);
   const campo=(r,v)=>{if(!v)return;doc.setFont('helvetica','bold');T(r,M,y);doc.setFont('helvetica','normal');const l=doc.splitTextToSize(pdfTxt(v),W-2*M-28);doc.text(l,M+28,y);y+=l.length*5+1};
   campo('Cliente:',o.cliente+(o.tel?'  ·  '+o.tel:''));campo('Endereço:',o.end);campo('Data:',dataBR(o.data)+'  ·  '+o.tipo);if(o.art)campo('ART/TRT:',(o.artn?'nº '+o.artn:'a emitir')+(respTec()?'  ·  Resp. técnico: '+respTec():''));
   const tabela=(t,n)=>{const it=o.itens.filter(i=>i.tipo===t);if(!it.length)return;
@@ -884,7 +883,8 @@ function gerarPDF(o){
   y+=18;quebra(14);doc.setDrawColor(120);doc.line(M,y,M+75,y);y+=5;T(eu.nome||'Responsável',M,y);
   const np=doc.getNumberOfPages();
   for(let pg=1;pg<=np;pg++){doc.setPage(pg);doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(120);
-    T('Dados do cliente usados somente para este orçamento, conforme a LGPD (Lei nº 13.709/2018).',W/2,290,{align:'center'})}
+    T('Dados do cliente usados somente para este orçamento, conforme a LGPD (Lei nº 13.709/2018).',W/2,290,{align:'center'});
+    if(logo)doc.addImage(logo.src,'JPEG',W-4-10*prop,284.5-4,10*prop,10)}
   return doc.output('blob');
 }
 function gerarDeclaracao(o){
